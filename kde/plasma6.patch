@@ -1,13 +1,12 @@
 $ cp plasma6.nix.orig plasma6.nix && patch --backup --verbose < plasma6.patch
+Watch for changes:
+https://github.com/NixOS/nixpkgs/commits/master/nixos/modules/services/desktop-managers/plasma6.nix
 Index: plasma6.nix
-IDEA additional info:
-Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
-<+>UTF-8
 ===================================================================
 diff --git a/plasma6.nix b/plasma6.nix
 --- a/plasma6.nix
 +++ b/plasma6.nix
-@@ -180,8 +180,7 @@
+@@ -186,8 +186,7 @@
            discover
          ];
        in

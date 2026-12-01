@@ -27,35 +27,37 @@ with bil;
     # warnings = NOTHING;
     # system.checks = NOTHING;
 
-    #? Similar to hardware.firmware, make sure you
-    #? include all required modules manually.
-    #? These are the default modules:
-    #? https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/system/boot/kernel.nix#L333
-    #? Try removing everything (also from hardware-configuration.nix)
-    #? and see what reason it gives for not being able to mount the root fs.
-    #? This is basically what initrd does: UEFI can only read (V)FAT,
-    #? so only the initrd and kernel are placed in the ESP.
-    #? After the real root fs is mounted by initrd, the kernel
-    #? can load all other modules from there.
-    boot.initrd = {
-      includeDefaultModules = false;
-      availableKernelModules = mkDefault [ ];
+    boot = {
+      #? Similar to hardware.firmware, make sure you
+      #? include all required modules manually.
+      #? These are the default modules:
+      #? https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/system/boot/kernel.nix#L333
+      #? Try removing everything (also from hardware-configuration.nix)
+      #? and see what reason it gives for not being able to mount the root fs.
+      #? This is basically what initrd does: UEFI can only read (V)FAT,
+      #? so only the initrd and kernel are placed in the ESP.
+      #? After the real root fs is mounted by initrd, the kernel
+      #? can load all other modules from there.
+      initrd = {
+        includeDefaultModules = false;
+        availableKernelModules = mkDefault [ ];
 
-      #? This also means that initrd can be removed entirely by
-      #? compiling a custom kernel with the old availableKernelModules.
-      enable = yeah;
+        #? This also means that initrd can be removed entirely by
+        #? compiling a custom kernel with the old availableKernelModules.
+        enable = yeah;
+      };
+
+      # watchdog
+      blacklistedKernelModules = [ "sp5100_tco" ];
+
+      kernelParams = [
+        # TODO: slower on Zen 4?
+        "mitigations=off"
+        "nowatchdog"
+        # Disable SSD power-saving for lower latency
+        # "nvme_core.default_ps_max_latency_us=0"
+      ];
     };
-
-    # watchdog
-    boot.blacklistedKernelModules = [ "sp5100_tco" ];
-
-    boot.kernelParams = [
-      # TODO: slower on Zen 4?
-      "mitigations=off"
-      "nowatchdog"
-      # Disable SSD power-saving for lower latency
-      # "nvme_core.default_ps_max_latency_us=0"
-    ];
 
     #* Ooh this is a good one
     hardware = {

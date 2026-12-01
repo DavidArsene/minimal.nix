@@ -5,6 +5,10 @@ let
 
   prev-module = pkgs.path + /nixos/modules/config/system-path.nix;
   prev-system-path = (import prev-module args).config.system.path;
+  outputsToRemove = [
+    "doc"
+    "man"
+  ];
 
   man-eater =
     pkg:
@@ -12,7 +16,7 @@ let
     #? Ignore packages without manpages
     #! a few qt libraries don't have pkg.meta.outputsToInstall !?
     # (builtins.trace "no oTI in ${pkg.name}" [ ])
-    if !(elem "man" pkg.meta.outputsToInstall or [ ]) then
+    if intersectLists outputsToRemove (pkg.meta.outputsToInstall or [ ]) == [ ] then
       pkg
 
     else
@@ -20,7 +24,7 @@ let
         #* meta can be changed without causing rebuild
         meta = pkg.meta // {
           #? prev.meta sometimes doesn't include outputsToInstall !?
-          outputsToInstall = remove "man" pkg.meta.outputsToInstall;
+          outputsToInstall = filter (o: !elem o outputsToRemove) pkg.meta.outputsToInstall;
         };
       };
 in

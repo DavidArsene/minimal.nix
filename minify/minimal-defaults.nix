@@ -38,6 +38,7 @@ with bil;
     nix = {
       settings = {
         auto-optimise-store = true;
+        #! some small files still go through localhost
         builders-use-substitutes = true;
       };
       channel = disable;

@@ -8,7 +8,7 @@ with bil;
 
     nixos.minify = {
       experimental = yeah;
-      no32BitGraphics = yeah;
+      no32Bit = yeah;
       noAccessibility = yeah;
       noDocs = yeah;
       noInstallerTools = yeah;

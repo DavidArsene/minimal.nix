@@ -56,6 +56,21 @@ in
       |> builtins.trace "IFD-based dependency replacements enabled."
       |> mkIf (builtins.getEnv "NIXOS_MINIFY_REPLACE_DEPS" == "1");
 
+    # Use the system locale-archive for FHSEnv's, saving ~222MB
+    nixpkgs.overlays = [
+      (final: prev: {
+        buildFHSEnv =
+          args:
+          let
+            newGlibcLocales = meta.hiPrio config.i18n.glibcLocales;
+            oldTargetPkgs = args.targetPkgs or (_: [ ]);
+
+            newTargetPkgs = p: (oldTargetPkgs p ++ [ newGlibcLocales ]);
+          in
+          prev.buildFHSEnv (args // { targetPkgs = newTargetPkgs; });
+      })
+    ];
+
     # TODO: native!!
     comment.programs.systemd.package = pkgs.systemd.override rec {
       withAcl = true;
